@@ -70,8 +70,9 @@
   }
 
   /* ---- Fetch the remaining pictures quietly once the page is ready ----
-     Diagrams go first, three at a time. Pictures still waiting stay lazy,
+     Diagrams go first, a few at a time. Pictures still waiting stay lazy,
      so the browser fetches them at once if the visitor gets there sooner. */
+  const AT_ONCE = 8;
   const network = navigator.connection || {};
   if (!network.saveData && !/2g/.test(network.effectiveType || '')) {
     const fetchRest = () => {
@@ -89,9 +90,7 @@
         img.addEventListener('error', next, { once: true });
         img.loading = 'eager';
       };
-      next();
-      next();
-      next();
+      for (let i = 0; i < AT_ONCE; i += 1) next();
     };
     if (document.readyState === 'complete') fetchRest();
     else window.addEventListener('load', fetchRest);
