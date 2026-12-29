@@ -1,73 +1,76 @@
-# DRIVORA - Advanced Flutter Driver Assistant with WiFi Sensor Integration
+# Drivora Flutter App
 
-## Project Overview
+The driver-facing app for Drivora, a distributed retrofit driver assistance system. It connects to the Raspberry Pi brain unit over local Wi-Fi, shows live safety warnings on a landscape dashboard, and logs safety events to Firebase.
 
-DRIVORA is a sophisticated driver assistance system built entirely with Flutter, designed to monitor vehicle sensors via wireless WiFi connectivity and provide real-time analytics with an attractive 3D visualization interface.
+For the full system, see the [main README](../../../README.md).
 
-## Features Completed
+## Features
 
-### ✅ Core Architecture
-- **State Management**: Provider pattern for efficient data flow.
-- **Real-time Updates**: Stream-based sensor data delivery.
+- **Live dashboard:** front, rear, stability and lane status, with the online state of each hardware unit.
+- **Statistics:** safety score, event totals per unit, and critical event history.
+- **Setup wizard:** Wi-Fi credentials, vehicle profile and dimensions, front and rear sensitivity, warning sounds, and center unit calibration.
+- **Settings:** account, vehicle profile, sensitivity, sounds, and connectivity.
+- **Accounts:** email and password sign-in through Firebase Authentication.
+- **Event logging:** safety events are written to Cloud Firestore. Events recorded while offline are queued on the phone and uploaded later.
 
-### ✅ WiFi Sensor Integration
-- **WiFiSensorService**: Complete service for WiFi connectivity management.
-- **Real-time Data Streaming**: Continuous sensor data collection.
-- **Simulation Mode**: Built-in realistic data simulation for testing.
+## How it connects
 
-### ✅ 3D Car Visualization
-- **Dynamic Updates**: Real-time steering angle and brake visualization.
-- **Status Indicators**: Headlights, brake lights, turn signals.
+1. The brain unit hosts a Wi-Fi hotspot.
+2. The phone joins that hotspot.
+3. The app opens a WebSocket to `ws://10.42.0.1/ws` and receives live data as JSON.
+4. Setup and sensitivity changes are sent back over the same connection. The brain unit passes them to the sensor units over CAN-Bus.
 
-### ✅ Modern Dark Theme
-- **Glassmorphism**: Gradient overlays and blur effects.
-- **Neon Colors**: Cyan primary, purple secondary.
+Firebase sign-in and event upload need an internet connection.
 
-## Project Structure
+## Getting started
 
-```
-drivora/
-├── lib/
-│   ├── main.dart                 # App entry point
-│   ├── models/
-│   │   └── sensor_data.dart     # Sensor data models
-│   ├── services/
-│   │   └── wifi_sensor_service.dart  # WiFi connectivity & data
-│   ├── screens/
-│   │   ├── dashboard_screen.dart # Main UI
-│   │   ├── alerts_screen.dart
-│   │   ├── analytics_screen.dart
-│   │   └── settings_screen.dart
-│   ├── widgets/
-│   │   └── car_3d_visualization.dart  # 3D car widget
-│   └── theme/
-│       └── app_theme.dart       # Material theme
+Requirements: the Flutter SDK (Dart 3), and an Android device or emulator with Android 7.0 (API 24) or later.
+
+```bash
+cd code/software/drivora
+flutter pub get
+flutter run
 ```
 
-## Getting Started
+Without a brain unit on the network, the app runs but shows no live sensor data.
 
-1. **Get Dependencies**
-   ```bash
-   flutter pub get
-   ```
+## Project structure
 
-2. **Run the App**
-   ```bash
-   flutter run
-   ```
+```
+lib/
+├── main.dart                      # App entry point and routes
+├── firebase_options.dart          # Firebase configuration
+├── models/
+│   └── sensor_data.dart           # Sensor data and alert models
+├── providers/
+│   └── user_provider.dart         # Signed-in user state
+├── screens/
+│   ├── splash_screen.dart
+│   ├── landing_screen.dart
+│   ├── login_screen.dart
+│   ├── registration_screen.dart
+│   ├── onboarding_screen.dart     # Setup wizard
+│   ├── dashboard_screen.dart      # Live dashboard
+│   ├── analytics_screen.dart      # Statistics
+│   └── settings_screen.dart
+├── services/
+│   ├── wifi_sensor_service.dart   # Connection to the brain unit
+│   ├── cloud_service.dart         # Firebase accounts and event logging
+│   └── audio_service.dart         # Alert sounds
+├── theme/                         # Colors and app theme
+└── widgets/                       # Shared dashboard widgets
+```
 
-3. **Start Simulation**
-   - Tap "ENGAGE SAFETY SHIELD" button on the Dashboard.
-   - Watch real-time sensor data updates and 3D car movements.
+The main libraries are `provider`, `web_socket_channel`, `firebase_auth`, `cloud_firestore`, `shared_preferences` and `audioplayers`.
 
-## Hardware Architecture (Distributed U-ADAS)
+## Hardware units
 
-| Unit | Hardware Components | Primary Function |
+| Unit | Hardware | Function |
 | :--- | :--- | :--- |
-| **Unit A: Front Radar** | ESP32-C3, Doppler Radar | Forward path monitoring. |
-| **Unit B: Rear Hub** | ESP32-C3, Ultrasonic | Blind-spot & reverse protection. |
-| **Unit C: Dynamics** | ESP32-C3, BNO055 IMU | Vehicle stability (COG). |
-| **Unit D: Windshield Hub** | ESP32-S3, OV2640 Cam | AI-vision & smartphone streaming. |
+| **Front** | ESP32-C3, 2x JSN-SR04T ultrasonic sensors, CAN module | Forward collision warning |
+| **Rear** | ESP32-C3, 3x JSN-SR04T ultrasonic sensors, CAN module | Blind spot and reverse safety |
+| **Center / Lean** | ESP32-C3, MPU-6050 IMU, CAN module | Lean and stability monitoring |
+| **Brain** | Raspberry Pi 3 Model B, Raspberry Pi Camera Module 3 | Lane detection, warning fusion, audio alerts, Wi-Fi hotspot |
 
 ---
-*Developed as a 3rd Year Undergraduate Project in Computer Engineering.*
+*Developed as a 3rd Year Undergraduate Project in Computer Engineering, University of Peradeniya.*

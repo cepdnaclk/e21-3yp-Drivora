@@ -107,7 +107,9 @@ Comprehensive testing ensures the system's reliability in a high-vibration autom
 | 4 Core Wires | 8 | 225.00 | 1,800.00 |
 | 3D print of Front Unit | 1 | 3,500.00 | 3,500.00 |
 | 3D print of Rear Unit and MainHub mounts | 1 | 2,250.00 | 2,250.00 |
-| **Total** | | | **30,502.00** |
+| 3D print of MainHub 2nd version | 1 | 2,200.00 | 2,200.00 |
+| Box files (packaging) | 1 | 1,260.00 | 1,260.00 |
+| **Total** | | | **33,962.00** |
 
 ## Conclusion
 
