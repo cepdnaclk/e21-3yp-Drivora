@@ -69,6 +69,34 @@
     });
   }
 
+  /* ---- Fetch the remaining pictures quietly once the page is ready ----
+     Diagrams go first, three at a time. Pictures still waiting stay lazy,
+     so the browser fetches them at once if the visitor gets there sooner. */
+  const network = navigator.connection || {};
+  if (!network.saveData && !/2g/.test(network.effectiveType || '')) {
+    const fetchRest = () => {
+      const waiting = Array.from(document.querySelectorAll('img[loading="lazy"]'));
+      const first = waiting.filter((img) => img.closest('#architecture'));
+      const queue = first.concat(waiting.filter((img) => !first.includes(img)));
+      const next = () => {
+        const img = queue.shift();
+        if (!img) return;
+        if (img.complete && img.naturalWidth) {
+          next();
+          return;
+        }
+        img.addEventListener('load', next, { once: true });
+        img.addEventListener('error', next, { once: true });
+        img.loading = 'eager';
+      };
+      next();
+      next();
+      next();
+    };
+    if (document.readyState === 'complete') fetchRest();
+    else window.addEventListener('load', fetchRest);
+  }
+
   /* ---- Tabs ---- */
   function selectTab(tab, focus) {
     const list = tab.closest('[role="tablist"]');
@@ -175,7 +203,7 @@
     img.classList.remove('is-new');
     void img.offsetWidth;
     img.classList.add('is-new');
-    img.src = link.href;
+    img.src = link.querySelector('img').src;
     img.alt = link.querySelector('img').alt;
     if (link.dataset.cad) main.dataset.cad = link.dataset.cad;
     else delete main.dataset.cad;

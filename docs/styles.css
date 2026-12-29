@@ -258,6 +258,10 @@ html:not(.js) .shot-main { display: none; }
 .diagram { margin-top: 2.25rem; }
 .diagram a, .gallery a, .screen { display: block; overflow: hidden; border-radius: var(--radius); cursor: zoom-in; }
 .diagram img { width: 100%; }
+/* Shown for the moment before a picture arrives */
+.diagram a, .screen { background: var(--navy); }
+.gallery a, .members img, .docs img { background: #dbe5f4; }
+.shots li img { background: var(--navy-raised); }
 
 /* Steps joined by one line, like units on the bus */
 #end-market .flow, #arch-flow .flow { padding-top: 0.5rem; }
